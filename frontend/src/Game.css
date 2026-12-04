@@ -1,0 +1,74 @@
+.scores {
+    display: flex;
+    justify-content: space-around;
+}
+
+.word {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(
+        to bottom,
+        #c99b62,
+        #9b6939
+    );
+
+    padding: 12px 18px;
+    border: 3px solid #80532e;
+    border-radius: 8px;
+
+    box-shadow:
+        0 5px 0 #704522,
+        0 7px 8px rgba(0,0,0,0.2);
+}
+
+.letter-tile {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 45px;
+    height: 45px;
+    background-color: #f5e6c8;
+    color: #333;
+    border: 2px solid #d4bd94;
+    border-radius: 5px;
+    font-size: 24px;
+    font-weight: bold;
+    font-family: Georgia, serif;
+    box-shadow: 0 3px 0 #b49b72;
+    flex-shrink: 0;
+}
+
+.letter-input {
+    padding: 0;
+    background-color: #fff;
+    color: #333;
+    text-align: center;
+    border: 2px dashed #b49b72;
+    border-radius: 5px;
+    box-shadow: none;
+    outline: none;
+}
+
+.letter-input:focus {
+    border: 2px solid #b49b72;
+}
+
+.letter-return {
+    background-color: rgb(80, 162, 101);
+    border: 2px solid green;
+    box-shadow: 0 3px darkgreen;
+    cursor: pointer;
+}
+
+.letter-return:hover {
+    transform: rotate(10deg);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
