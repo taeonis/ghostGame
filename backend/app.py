@@ -2,13 +2,14 @@
 from flask import Flask, jsonify, request
 from game import GhostGame
 from flask_socketio import SocketIO
+from flask_cors import CORS
 import string
 import secrets
 
 app = Flask(__name__)
+CORS(app, origins=["http://localhost:5173"])
 
 game = GhostGame()
-
 rooms = {}
 
 socketio = SocketIO(
@@ -38,6 +39,19 @@ def create_room():
     return jsonify({
         "room_code": room_code
     })
+
+@app.route("/api/rooms/<room_code>", methods=["GET"])
+def check_room(room_code):
+    room_code = room_code.upper()
+
+    if room_code not in rooms:
+        return jsonify({"error": "Room not found"}), 404
+
+    return jsonify({
+        "room_code": room_code,
+        "exists": True
+    }), 200
+
 
 @app.route("/api/letter", methods=["POST"])
 def add_letter():
@@ -77,6 +91,7 @@ def handle_connect():
 @socketio.on("disconnect")
 def handle_disconenct():
     print("Player disconnected")
+
 
 if __name__ == "__main__":
     socketio.run(
