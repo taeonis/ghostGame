@@ -1,15 +1,63 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import socket from "./socket";
 
 function StartMenu({ onPlay }) {
+    const [connected, setConnected] = useState(false);
+    const [roomCode, setRoomCode] = useState("");
+
+    async function createRoom() {
+        try {
+            const response = await fetch("http://localhost:5001/api/rooms", {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to create room.")
+            }
+
+            const data = await response.json();
+            setRoomCode(data.room_code);
+        } catch (error) {
+            console.error("Room creation error: ", error);
+        }
+    };
+
+    useEffect(() => {
+        socket.connect();
+
+        socket.on("connect", () => {
+            console.log("Connected: ", socket.id);
+            setConnected(true);
+        });
+
+        socket.on("connect_error", (error) => {
+            console.log("Connection error:", error.message);
+        });
+
+        socket.on("disconnect", () => {
+            console.log("Disconnected: ");
+            setConnected(false);
+        });
+
+       return () => {
+        socket.off("connect");
+        socket.off("disconnect");
+        socket.disconnect();
+       }
+    }, []);
+
     return(
         <div>
             <h1>GHOST</h1>
-            <button onClick={onPlay} color={"black"}>
+            <button onClick={createRoom} color={"black"}>
                 Create a room
             </button>
             <button onClick={onPlay} color={"black"}>
                 Enter a room code
             </button>
+            {roomCode && (
+                <p>Your room code: {roomCode}</p>
+            )}
         </div>
     );
 }

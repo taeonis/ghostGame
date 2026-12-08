@@ -1,16 +1,43 @@
 
 from flask import Flask, jsonify, request
 from game import GhostGame
+from flask_socketio import SocketIO
+import string
+import secrets
 
 app = Flask(__name__)
 
 game = GhostGame()
+
+rooms = {}
+
+socketio = SocketIO(
+    app,
+    cors_allowed_origins="*",
+    logger=True,
+    engineio_logger=True
+)
+
+@app.route("/")
+def index():
+    return "Game server is running"
 
 
 @app.route("/api/state", methods=["GET"])
 def get_state():
     return jsonify(game.get_state())
 
+@app.route("/api/rooms", methods=["POST"])
+def create_room():
+    characters = string.ascii_uppercase + string.digits
+    room_code = ''.join(secrets.choice(characters) for _ in range(5))
+    while room_code in rooms:
+        room_code = ''.join(secrets.choice(characters) for _ in range(5))
+
+    rooms[room_code] = GhostGame()
+    return jsonify({
+        "room_code": room_code
+    })
 
 @app.route("/api/letter", methods=["POST"])
 def add_letter():
@@ -43,6 +70,18 @@ def restart():
     game.reset_round()
     return jsonify(game.get_state())
 
+@socketio.on("connect")
+def handle_connect():
+    print("Player connected")
+
+@socketio.on("disconnect")
+def handle_disconenct():
+    print("Player disconnected")
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    socketio.run(
+        app, 
+        debug=True, 
+        port=5001
+    );
+    #app.run(debug=True, port=5000)
