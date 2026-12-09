@@ -1,4 +1,3 @@
-
 from flask import Flask, jsonify, request
 from game import GhostGame
 from flask_socketio import SocketIO, join_room, emit
@@ -9,7 +8,6 @@ import secrets
 app = Flask(__name__)
 CORS(app, origins=["http://localhost:5173"])
 
-game = GhostGame()
 rooms = {}
 
 socketio = SocketIO(
@@ -23,10 +21,13 @@ socketio = SocketIO(
 def index():
     return "Game server is running"
 
+@app.route("/api/rooms/<room_code>/state", methods=['GET'])
+def get_room_state(room_code):
+    room_code = room_code.upper()
+    if room_code not in rooms:
+        return jsonify({"error": "Room not found"}), 404
 
-@app.route("/api/state", methods=["GET"])
-def get_state():
-    return jsonify(game.get_state())
+    return rooms[room_code]["game"].get_state()
 
 @app.route("/api/rooms", methods=["POST"])
 def create_room():
@@ -46,7 +47,6 @@ def create_room():
 @app.route("/api/rooms/<room_code>", methods=["GET"])
 def check_room(room_code):
     room_code = room_code.upper()
-
     if room_code not in rooms:
         return jsonify({"error": "Room not found"}), 404
 
@@ -56,34 +56,49 @@ def check_room(room_code):
     }), 200
 
 
-@app.route("/api/letter", methods=["POST"])
-def add_letter():
-    data = request.json
+@app.route("/api/rooms/<room_code>/letter", methods=["POST"])
+def add_letter(room_code):
+    room_code = room_code.upper()
+    if room_code not in rooms:
+            return jsonify({"error": "Room not found"}), 404
 
+    game = rooms[room_code]["game"]
+
+    data = request.json
     try:
         result = game.add_letter(data.get("letter", ""))
         return jsonify({
             **result,
-            "state": game.get_state()
+            "state": game.get_state(),
         })
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
 
+@app.route("/api/rooms/<room_code>/challenge", methods=["POST"])
+def challenge(room_code):
+    room_code = room_code.upper()
+    if room_code not in rooms:
+            return jsonify({"error": "Room not found"}), 404
 
-@app.route("/api/challenge", methods=["POST"])
-def challenge():
+    game = rooms[room_code]["game"]
     data = request.json
 
-    result = game.challenge(data.get("word", ""))
+    try:
+        result = game.challenge(data.get("word", ""))
+        return jsonify({
+            **result,
+            "state": game.get_state(),
+        })
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
 
-    return jsonify({
-        **result,
-        "state": game.get_state()
-    })
+@app.route("/api/rooms/<room_code>/restart", methods=["POST"])
+def restart(room_code):
+    room_code = room_code.upper()
+    if room_code not in rooms:
+            return jsonify({"error": "Room not found"}), 404
+    game = rooms[room_code]["game"]
 
-
-@app.route("/api/restart", methods=["POST"])
-def restart():
     game.reset_round()
     return jsonify(game.get_state())
 
@@ -111,7 +126,6 @@ def handle_disconnect(reason=None):
 @socketio.on("join_room")
 def handle_join_room(data):
     room_code = data.get("room_code", "").upper()
-
     if room_code not in rooms:
         emit("room_error", {"error": "Room not found."})
         return

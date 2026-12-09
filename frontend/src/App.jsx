@@ -17,6 +17,9 @@ function App() {
 
         function handlePlayerCount(data) {
             setPlayerCount(data.count);
+            if (data.count == 2) {
+                setScreen("play");
+            }
         }
 
         socket.on("room_joined", handleRoomJoined);
@@ -42,11 +45,16 @@ function App() {
                     <h1>Waiting Room</h1>
                     <p>Room code: {roomCode}</p>
                     <p>Players: {playerCount}/2</p>
+                    {playerCount < 2 ? (
+                        <p>Waiting for another player...</p>
+                    ) : (
+                        <p>Both players connected.</p>
+                    )}
                 </div>
             )}
 
             {screen === "play" && (
-                <Game />
+                <Game roomCode={roomCode}/>
             )}
         </>
     );

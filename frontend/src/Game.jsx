@@ -2,26 +2,26 @@
 import { useEffect, useRef, useState } from "react";
 import "./Game.css";
 
-function Game() {
+function Game({ roomCode }) {
     const [game, setGame] = useState(null);
     const [input, setInput] = useState("");
     const [finished, setFinished] = useState(false);
     const inputRef = useRef(null);
 
     async function getState() {
-        const response = await fetch("/api/state");
+        const response = await fetch(`/api/rooms/${roomCode}/state`);
         setGame(await response.json());
     }
 
     useEffect(() => {
         getState();
         inputRef.current?.focus();
-    }, [game]);
+    }, [roomCode]);
 
     async function handleAction(endpoint, value, key) {
         if (!value.trim()) return;
 
-        const response = await fetch(`/api/${endpoint}`, {
+        const response = await fetch(`/api/rooms/${roomCode}/${endpoint}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ [key]: value })
@@ -41,7 +41,7 @@ function Game() {
             alert(data.message);
 
             if (confirm("Play another round?")) {
-                const response = await fetch("/api/restart", {
+                const response = await fetch(`/api/rooms/${roomCode}/restart`, {
                     method: "POST"
                 });
 
