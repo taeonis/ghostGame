@@ -1,21 +1,53 @@
-
 import { useEffect, useState } from "react";
 import "./App.css";
 import Game from "./Game.jsx";
 import StartMenu from "./StartMenu.jsx";
+import socket from "./socket";
 
 function App() {
     const [screen, setScreen] = useState("menu");
+    const [roomCode, setRoomCode] = useState("");
+    const [playerCount, setPlayerCount] = useState(0);
+
+    useEffect(() => {
+        function handleRoomJoined(data) {
+            setRoomCode(data.room_code);
+            setScreen("waiting");
+        }
+
+        function handlePlayerCount(data) {
+            setPlayerCount(data.count);
+        }
+
+        socket.on("room_joined", handleRoomJoined);
+        socket.on("player_count", handlePlayerCount);
+
+        socket.connect();
+
+        return () => {
+            socket.off("room_joined", handleRoomJoined);
+            socket.off("player_count", handlePlayerCount);
+            socket.disconnect();
+        };
+    }, []);
 
     return (
         <>
-        {screen == "menu" && (
-            <StartMenu onPlay={() => setScreen("play")}/>
-        )}
+            {screen === "menu" && (
+                <StartMenu />
+            )}
 
-        {screen == "play" && (
-            <Game />
-        )}
+            {screen === "waiting" && (
+                <div>
+                    <h1>Waiting Room</h1>
+                    <p>Room code: {roomCode}</p>
+                    <p>Players: {playerCount}/2</p>
+                </div>
+            )}
+
+            {screen === "play" && (
+                <Game />
+            )}
         </>
     );
 }

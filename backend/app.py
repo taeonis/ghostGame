@@ -1,7 +1,7 @@
 
 from flask import Flask, jsonify, request
 from game import GhostGame
-from flask_socketio import SocketIO
+from flask_socketio import SocketIO, join_room, emit
 from flask_cors import CORS
 import string
 import secrets
@@ -35,7 +35,10 @@ def create_room():
     while room_code in rooms:
         room_code = ''.join(secrets.choice(characters) for _ in range(5))
 
-    rooms[room_code] = GhostGame()
+    rooms[room_code] = {
+        "game": GhostGame(),
+        "players": set()
+    }
     return jsonify({
         "room_code": room_code
     })
@@ -89,8 +92,47 @@ def handle_connect():
     print("Player connected")
 
 @socketio.on("disconnect")
-def handle_disconenct():
-    print("Player disconnected")
+def handle_disconnect(reason=None):
+    sid = request.sid
+
+    for room_code, room in rooms.items():
+        players = room["players"]
+
+        if sid in players:
+            players.remove(sid)
+
+            emit("player_count", {
+                "count": len(players)
+            }, to=room_code)
+
+            print("Player left room ", room_code)
+            break
+
+@socketio.on("join_room")
+def handle_join_room(data):
+    room_code = data.get("room_code", "").upper()
+
+    if room_code not in rooms:
+        emit("room_error", {"error": "Room not found."})
+        return
+
+    room = rooms[room_code]
+    players = room["players"]
+
+    if request.sid not in players and len(players) >= 2:
+        emit("room_error", {"error": "Room is full."})
+        return
+
+    join_room(room_code)
+    players.add(request.sid)
+
+    emit("room_joined", {
+        "room_code": room_code
+    })
+    emit("player_count", {
+        "count": len(players)
+    }, to=room_code)
+
 
 
 if __name__ == "__main__":
