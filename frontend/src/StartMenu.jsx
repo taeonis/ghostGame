@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import socket from "./socket";
+import "./StartMenu.css"
+
+import xeno from './assets/xeno.jpg';
 
 function StartMenu({ onPlay }) {
     const [connected, setConnected] = useState(false);
@@ -71,26 +74,29 @@ function StartMenu({ onPlay }) {
 
     return(
         <div>
-            <h1>GHOST</h1>
+            <img className="logoImg" src={xeno} />
 
-            <button onClick={createRoom} color={"black"}>
-                Create a room
-            </button>
-            { roomCode && (
-                <p>Your room code: {roomCode}</p>
-            )}
-            
-            <>
-                <input
-                    type="text"
-                    placeholder="Enter a room code"
-                    value={inputCode}
-                    onChange={(e) => setInputCode(e.target.value.toUpperCase())}
-                />
-                <button onClick={joinRoom} color={"black"}>
-                    Join Room
+            <div>
+                <button onClick={createRoom} color={"black"}>
+                    Create a room
                 </button>
-            </>
+                { roomCode && (
+                    <p>Your room code: {roomCode}</p>
+                )}
+                
+                <div>
+                    <input
+                        type="text"
+                        placeholder="Enter a room code"
+                        value={inputCode}
+                        maxLength={5}
+                        onChange={(e) => setInputCode(e.target.value.toUpperCase())}
+                    />
+                    <button onClick={joinRoom} color={"black"} disabled={!inputCode || inputCode.length != 5}>
+                        Join Room
+                    </button>
+                </div>
+            </div>
             
         </div>
     );
