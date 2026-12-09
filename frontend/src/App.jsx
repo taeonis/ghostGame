@@ -8,10 +8,12 @@ function App() {
     const [screen, setScreen] = useState("menu");
     const [roomCode, setRoomCode] = useState("");
     const [playerCount, setPlayerCount] = useState(0);
+    const [playerNum, setPlayerNum] = useState(null);
 
     useEffect(() => {
         function handleRoomJoined(data) {
             setRoomCode(data.room_code);
+            setPlayerNum(data.player_number);
             setScreen("waiting");
         }
 
@@ -54,7 +56,7 @@ function App() {
             )}
 
             {screen === "play" && (
-                <Game roomCode={roomCode}/>
+                <Game roomCode={roomCode} playerNum={playerNum}/>
             )}
         </>
     );

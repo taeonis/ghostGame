@@ -38,7 +38,7 @@ def create_room():
 
     rooms[room_code] = {
         "game": GhostGame(),
-        "players": set()
+        "players": {}
     }
     return jsonify({
         "room_code": room_code
@@ -65,8 +65,19 @@ def add_letter(room_code):
     game = rooms[room_code]["game"]
 
     data = request.json
+
+    player_id = data.get("player_id")
+    players = rooms[room_code]["players"]
+    if player_id not in players:
+        return jsonify({"error": "You are not in this room."}), 403
+    if players[player_id] != game.current_player:
+        return jsonify({"error": "It is not your turn."}), 403
+    
     try:
         result = game.add_letter(data.get("letter", ""))
+        socketio.emit("game_update", {
+            "state": game.get_state()
+        }, to=room_code)
         return jsonify({
             **result,
             "state": game.get_state(),
@@ -83,8 +94,18 @@ def challenge(room_code):
     game = rooms[room_code]["game"]
     data = request.json
 
+    player_id = data.get("player_id")
+    players = rooms[room_code]["players"]
+    if player_id not in players:
+        return jsonify({"error": "You are not in this room."}), 403
+    if players[player_id] != game.current_player:
+        return jsonify({"error": "It is not your turn."}), 403
+
     try:
         result = game.challenge(data.get("word", ""))
+        socketio.emit("game_update", {
+            "state": game.get_state()
+        }, to=room_code)
         return jsonify({
             **result,
             "state": game.get_state(),
@@ -99,7 +120,7 @@ def restart(room_code):
             return jsonify({"error": "Room not found"}), 404
     game = rooms[room_code]["game"]
 
-    game.reset_round()
+    game.end_round()
     return jsonify(game.get_state())
 
 @socketio.on("connect")
@@ -108,13 +129,11 @@ def handle_connect():
 
 @socketio.on("disconnect")
 def handle_disconnect(reason=None):
-    sid = request.sid
-
     for room_code, room in rooms.items():
         players = room["players"]
 
-        if sid in players:
-            players.remove(sid)
+        if request.sid in players:
+            del players[request.sid]
 
             emit("player_count", {
                 "count": len(players)
@@ -133,15 +152,18 @@ def handle_join_room(data):
     room = rooms[room_code]
     players = room["players"]
 
-    if request.sid not in players and len(players) >= 2:
-        emit("room_error", {"error": "Room is full."})
-        return
+    if request.sid not in players:
+        if len(players) >= 2:
+            emit("room_error", {"error": "Room is full."})
+            return
+
+        players[request.sid] = len(players) + 1
 
     join_room(room_code)
-    players.add(request.sid)
 
     emit("room_joined", {
-        "room_code": room_code
+        "room_code": room_code,
+        "player_number": players[request.sid]
     })
     emit("player_count", {
         "count": len(players)
@@ -153,6 +175,7 @@ if __name__ == "__main__":
     socketio.run(
         app, 
         debug=True, 
+        use_reloader=False,
         port=5001
     );
     #app.run(debug=True, port=5000)
