@@ -38,7 +38,8 @@ def create_room():
 
     rooms[room_code] = {
         "game": GhostGame(),
-        "players": {}
+        "players": {},
+        "ready_players": set()
     }
     return jsonify({
         "room_code": room_code
@@ -76,7 +77,9 @@ def add_letter(room_code):
     try:
         result = game.add_letter(data.get("letter", ""))
         socketio.emit("game_update", {
-            "state": game.get_state()
+            "state": game.get_state(),
+            "round_over": result["round_over"],
+            "winner": result["winner"] if result["round_over"] else None
         }, to=room_code)
         return jsonify({
             **result,
@@ -104,11 +107,12 @@ def challenge(room_code):
     try:
         result = game.challenge(data.get("word", ""))
         socketio.emit("game_update", {
-            "state": game.get_state()
+            "state": game.get_state(),
+            "round_over": result["round_over"]
         }, to=room_code)
         return jsonify({
             **result,
-            "state": game.get_state(),
+            "state": game.get_state()
         })
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
@@ -121,6 +125,10 @@ def restart(room_code):
     game = rooms[room_code]["game"]
 
     game.end_round()
+    socketio.emit("game_update", {
+        "state": game.get_state(),
+        "round_restarted": True
+    }, to=room_code)
     return jsonify(game.get_state())
 
 @socketio.on("connect")
@@ -168,6 +176,35 @@ def handle_join_room(data):
     emit("player_count", {
         "count": len(players)
     }, to=room_code)
+
+@socketio.on("play_again")
+def handle_play_again(data):
+    room_code = data.get("room_code", "").upper()
+    room = rooms.get(room_code)
+
+    if not room:
+        emit("room_error", {"error": "Failed to find room."})
+        return
+
+    if request.sid not in room["players"]:
+        emit("player_error", {"error": "Failed to find player."})
+        return
+
+    room["ready_players"].add(request.sid)
+
+    ready_count = len(room["ready_players"])
+
+    socketio.emit("players_ready", {
+        "ready_count": ready_count,
+    }, to=room_code)
+
+    if ready_count == 2:
+        room["ready_players"].clear()
+        room["game"].end_round()
+        socketio.emit("game_update", {
+            "state": room["game"].get_state(),
+            "round_restarted": True
+        }, to=room_code)
 
 
 

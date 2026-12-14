@@ -1,3 +1,4 @@
+ 
 import { useState } from "react";
 import socket from "./socket";
 import "./StartMenu.css";
@@ -25,6 +26,7 @@ function StartMenu() {
             });
         } catch (error) {
             console.error("Room creation error:", error);
+            setError(error.message);
         }
     }
 
@@ -51,35 +53,71 @@ function StartMenu() {
     }
 
     return (
-        <div>
-            <img className="logoImg" src={xeno} />
+        <div className="menu">
+            <div className="menu-decoration decoration-left">
+                <img src={xeno} />
+            </div>
 
-            <div>
-                <button onClick={createRoom}>
-                    Create a room
-                </button>
+            <div className="menu-decoration decoration-right">
+                <img src={xeno} />
+            </div>
 
-                <div>
-                    <input
-                        type="text"
-                        placeholder="Enter a room code"
-                        value={inputCode}
-                        maxLength={5}
-                        onChange={(e) =>
-                            setInputCode(e.target.value.toUpperCase())
-                        }
-                    />
+            <main className="menu-content">
 
-                    <button
-                        onClick={joinRoom}
-                        disabled={!inputCode || inputCode.length !== 5}
-                    >
-                        Join Room
-                    </button>
+                <div className="menu-logo">
+                    <img src={xeno} alt="Ghost logo" />
                 </div>
 
-                {error && <p>{error}</p>}
-            </div>
+                <h1 className="menu-title">GHOST</h1>
+                <p className="menu-subtitle">
+                    HOW LONG CAN YOU SURVIVE?
+                </p>
+
+                <div className="menu-panel">
+
+                    <button
+                        className="create-button"
+                        onClick={createRoom}
+                    >
+                        CREATE A ROOM
+                    </button>
+
+                    <div className="menu-divider">
+                        <span>OR JOIN AN EXISTING ROOM</span>
+                    </div>
+
+                    <div className="join-section">
+                        <input
+                            className="room-input"
+                            type="text"
+                            placeholder="ROOM CODE"
+                            value={inputCode}
+                            maxLength={5}
+                            onChange={(e) =>
+                                setInputCode(e.target.value.toUpperCase())
+                            }
+                        />
+
+                        <button
+                            className="join-button"
+                            onClick={joinRoom}
+                            disabled={inputCode.length !== 5}
+                        >
+                            JOIN ROOM
+                        </button>
+                    </div>
+
+                    {error && (
+                        <p className="menu-error">{error}</p>
+                    )}
+
+                </div>
+
+                <p className="menu-footer">
+                    TWO PLAYERS. ONE WORD. DON'T GET CAUGHT.
+                </p>
+
+            </main>
         </div>
     );
 }

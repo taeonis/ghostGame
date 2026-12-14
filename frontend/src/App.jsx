@@ -43,15 +43,37 @@ function App() {
             )}
 
             {screen === "waiting" && (
-                <div>
-                    <h1>Waiting Room</h1>
-                    <p>Room code: {roomCode}</p>
-                    <p>Players: {playerCount}/2</p>
-                    {playerCount < 2 ? (
-                        <p>Waiting for another player...</p>
-                    ) : (
-                        <p>Both players connected.</p>
-                    )}
+                <div className="waiting-room">
+                    <div className="waiting=content">
+                        <h1 className="waiting-title">
+                            WAITING ROOM
+                        </h1>
+                        <p className="room-code-label">
+                            ROOM CODE: {roomCode}
+                        </p>
+                        <div className="room-code">
+                            {roomCode}
+                        </div>
+                        <div className="player-count">
+                            PLAYERS: <span>{playerCount}/2</span>
+                        </div>
+                        {playerCount < 2 ? (
+                            <>
+                                <div className="waiting-indicator">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                                <p className="waiting-status">
+                                    WAITING FOR ANOTHER PLAYER...
+                                </p>
+                            </>
+                        ) : (
+                            <p className="waiting-status">
+                                BOTH PLAYERS CONNECTED.
+                            </p>
+                        )}
+                    </div>
                 </div>
             )}
 

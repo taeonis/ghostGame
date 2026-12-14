@@ -34,8 +34,7 @@ class GhostGame:
 
             return {
                 "round_over": True,
-                "message": f"Player {self.current_player} loses! "
-                           f"{self.current_word} is a valid word."
+                "winner": 3 - self.current_player
             }
 
         self.current_player = 3 - self.current_player
@@ -47,14 +46,15 @@ class GhostGame:
 
         if not word.startswith(self.current_word) or word not in self.spell:
             self.points[self.current_player] += 1
-            message = "Challenge successful!"
+            winner = self.current_player
+
         else:
             self.points[3 - self.current_player] += 1
-            message = "Challenge failed!"
+            winner = 3 - self.current_player
 
         return {
             "round_over": True,
-            "message": message
+            "winner": winner
         }
 
     def end_round(self):

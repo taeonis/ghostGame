@@ -2,11 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import "./Game.css";
 import socket from "./socket"
+import GameOver from "./gameOver";
 
 function Game({ roomCode, playerNum }) {
     const [game, setGame] = useState(null);
     const [input, setInput] = useState("");
     const [finished, setFinished] = useState(false);
+    const [won, setWon] = useState(false);
     const inputRef = useRef(null);
 
     const isMyTurn = game?.current_player === playerNum;
@@ -22,8 +24,25 @@ function Game({ roomCode, playerNum }) {
     }, [roomCode]);
 
     useEffect(() => {
+        if (isMyTurn) {
+            inputRef.current?.focus();
+        }
+    }, [isMyTurn]);
+
+    useEffect(() => {
         function handleGameUpdateData(data) {
             setGame(data.state);
+            if (data.round_over) {
+                if (data.winner == playerNum) {
+                    setWon(true);
+                }
+                setFinished(true);
+            }
+            if (data.round_restarted) {
+                setWon(false);
+                setFinished(false);
+                setInput("");
+            }
         }
         
         socket.on("game_update", handleGameUpdateData);
@@ -56,21 +75,27 @@ function Game({ roomCode, playerNum }) {
         setInput("");
 
         if (data.round_over) {
-            alert(data.message);
+            // alert(data.message);
 
-            if (confirm("Play another round?")) {
-                const response = await fetch(`/api/rooms/${roomCode}/restart`, {
-                    method: "POST"
-                });
+            // if (confirm("Play another round?")) {
+            //     const response = await fetch(`/api/rooms/${roomCode}/restart`, {
+            //         method: "POST"
+            //     });
 
-                setGame(await response.json());
-            } else {
-                setFinished(true);
-            }
+            //     const newState = await response.json();
+
+            //     setGame(newState);
+            //     setInput("");
+            //     setFinished(false);
+            // } else {
+            //     setFinished(true);
+            // }
         }
     }
 
     if (!game) return <p>Loading...</p>;
+
+    if (finished) return <GameOver game={game} won={won} roomCode={roomCode}/>;
 
     return (
         <div className="container">
@@ -81,9 +106,12 @@ function Game({ roomCode, playerNum }) {
                 <p>Player 2: {game.points[2]}</p>
             </div>
 
-            <h2>Player {game.current_player}'s Turn</h2>
+            <h2>{isMyTurn ? "Your" : "Opponent's"} Turn</h2>
 
             <div className="word"> 
+                {!game.current_word && !isMyTurn &&  (
+                    <p>Waiting for the first letter...</p>
+                )}
                 {(game.current_word).split("").map((letter, index) => (
                     <div className="letter-tile" key={index}>
                         {letter}
@@ -119,13 +147,9 @@ function Game({ roomCode, playerNum }) {
                     </button>
                 )}
             </div>
-
-    
-
             <div className="buttons">
-
                 <button
-                    disabled={finished || !game.current_word}
+                    disabled={!isMyTurn || finished || !game.current_word}
                     onClick={() =>
                         handleAction("challenge", input, "word")
                     }
