@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import "./ChallengePopup.css"
 
 function ChallengePopup({ word, submit, challengeState, setChallengeState, sendChallenge }) {
     const [input, setInput] = useState("");
@@ -19,28 +20,37 @@ function ChallengePopup({ word, submit, challengeState, setChallengeState, sendC
     }, [challengeState]);
 
     return (
-        <dialog ref={dialogRef}>
+        <dialog className="challenge-dialog" ref={dialogRef}>
             {challengeState == "challengerConfirm" && (
-                <div>
+                <div className="challenge-content">
+                    <h2>Challenge?</h2>
                     <p>Would you like to challenge this word?</p>
-                    <p>The word so far is <b>{word}</b></p>
-                    <div>
-                        <button onClick={sendChallenge}>
+                    <p className="challenge-word">"{word}"</p>
+
+                    <div className="challenge-buttons">
+                        <button className="challenge-yes" onClick={sendChallenge}>
                             Yes
                         </button>
-                        <button onClick={() => setChallengeState("")}>
+                        <button className="challenge-no" onClick={() => setChallengeState("")}>
                             No
                         </button>
                     </div>
                 </div>
             )}
             {challengeState == "challengerWaiting" && (
-                <p>Waiting for opponent...</p>
+                <div className="challenge-content">
+                    <h2>Challenge Sent</h2>
+                    <p>Waiting for opponent...</p>
+                    <div className="challenge-loading">...</div>
+                </div>
             )}
             {challengeState == "challengedResponse" && (
-                <div>
-                    <p>Type your word</p>
+                <div className="challenge-content">
+                    <h2>You've been challenged!</h2>
+                    <p>Enter a valid word beginning with</p>
+                    <p className="challenge-word">"{word}"</p>
                     <input
+                        className="challenge-input"
                         type="text"
                         maxLength={50}
                         value={input}
@@ -52,6 +62,7 @@ function ChallengePopup({ word, submit, challengeState, setChallengeState, sendC
                         }}
                     />
                     <button
+                        className="challenge-submit"
                         onClick={() =>
                             submit("challenge", input, "word")
                         }
@@ -59,8 +70,9 @@ function ChallengePopup({ word, submit, challengeState, setChallengeState, sendC
                     >
                     Enter
                     </button>
-                    <p>or</p>
+                    <p className="challenge-or">or</p>
                     <button
+                        className="challenge-no-word"
                         onClick={() =>
                             submit("challenge", "!", "word")
                         }

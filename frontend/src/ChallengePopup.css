@@ -1,0 +1,116 @@
+
+.challenge-dialog {
+    width: min(90%, 400px);
+    padding: 32px;
+    border: 2px solid #8c52ff;
+    border-radius: 18px;
+    background: #242438;
+    color: #f0edf8;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    font-family: inherit;
+}
+
+.challenge-dialog::backdrop {
+    background: rgba(10, 10, 20, 0.75);
+    backdrop-filter: blur(4px);
+}
+
+.challenge-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.challenge-content h2 {
+    margin: 0;
+    color: #b8a0e8;
+    font-size: 1.5rem;
+}
+
+.challenge-content p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.challenge-word {
+    color: #b8a0e8;
+    font-size: 1.4rem !important;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.challenge-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.challenge-dialog button {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.challenge-dialog button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+}
+
+.challenge-dialog button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.challenge-yes,
+.challenge-submit {
+    background: #8c52ff;
+}
+
+.challenge-no,
+.challenge-no-word {
+    background: #45445a;
+}
+
+.challenge-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 2px solid #8c52ff;
+    border-radius: 8px;
+    outline: none;
+    background: #181825;
+    color: white;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.challenge-input:focus {
+    border-color: #b8a0e8;
+    box-shadow: 0 0 8px rgba(140, 82, 255, 0.4);
+}
+
+.challenge-or {
+    color: #999;
+}
+
+.challenge-loading {
+    color: #b8a0e8;
+    font-size: 2rem;
+    letter-spacing: 5px;
+    animation: challenge-pulse 1.2s infinite;
+}
+
+@keyframes challenge-pulse {
+    50% {
+        opacity: 0.3;
+    }
+}

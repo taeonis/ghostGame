@@ -1,0 +1,155 @@
+
+.game-over {
+    width: min(90%, 450px);
+    margin: 40px auto;
+    padding: 30px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+
+    color: #f0edf7;
+    background: #242438;
+    border: 2px solid #8c52ff;
+    border-radius: 20px;
+    box-shadow: 0 0 25px rgba(140, 82, 255, 0.2);
+
+    text-align: center;
+}
+
+.game-over h1,
+.game-over h2,
+.game-over h3,
+.game-over p {
+    margin: 0;
+}
+
+.game-over-title {
+    color: #b8a0e8;
+    font-size: 2.8rem;
+    letter-spacing: 6px;
+}
+
+.game-over-subtitle {
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+}
+
+.game-over-result {
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+.game-over-result.won {
+    color: #8ee6a1;
+}
+
+.game-over-result.lost {
+    color: #ff8c9b;
+}
+
+/* Challenge */
+
+.game-over-challenge {
+    width: 100%;
+    padding: 18px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    background: #302b45;
+    border: 1px solid #8c52ff;
+    border-radius: 12px;
+    line-height: 1.5;
+}
+
+.game-over-challenge h3 {
+    color: #b8a0e8;
+    font-size: 1.1rem;
+}
+
+.game-over-challenge strong {
+    color: #c9adff;
+}
+
+/* Scores */
+
+.game-over-scores {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.game-over-scores h3 {
+    color: #b8a0e8;
+    font-size: 1.2rem;
+}
+
+.game-over-score-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 15px;
+
+    background: #302b45;
+    border-radius: 8px;
+}
+
+.game-over-score-row strong {
+    color: #c9adff;
+}
+
+/* Play again */
+
+.game-over-actions {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.game-over-button {
+    width: 100%;
+    padding: 13px;
+
+    color: white;
+    background: #8c52ff;
+    border: none;
+    border-radius: 10px;
+
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.game-over-button:hover:not(:disabled) {
+    background: #a477ff;
+}
+
+.game-over-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.game-over-ready {
+    color: #aaa3bd;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+    .game-over {
+        padding: 22px;
+    }
+
+    .game-over-title {
+        font-size: 2.3rem;
+    }
+}

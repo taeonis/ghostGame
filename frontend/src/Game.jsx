@@ -41,6 +41,8 @@ function Game({ roomCode, playerNum }) {
                 setFinished(true);
             }
             if (data.round_restarted) {
+                setChallengeState("");
+                setChallengeWord(null);
                 setWinner(null);
                 setFinished(false);
                 setInput("");
