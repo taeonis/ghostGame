@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import socket from "./socket";
 import "./GameOver.css";
 
-function GameOver({ game, playerNum, winner, roomCode, challengeWord }) {
+function GameOver({ game, playerNum, winner, roomCode, challengeWord, onLeave, playerCount }) {
     const [ready, setReady] = useState(false);
     const [readyCount, setReadyCount] = useState(0);
 
@@ -37,15 +37,25 @@ function GameOver({ game, playerNum, winner, roomCode, challengeWord }) {
             <h1 className="game-over-title">GHOST</h1>
             <h2 className="game-over-subtitle">GAME OVER</h2>
 
+            <div className="game-over-word">
+                {game.current_word.split("").map((letter, index) => (
+                    <div className="letter-tile" key={index}>
+                        {letter}
+                    </div>
+                ))}
+            </div>
+
             <p className={`game-over-result ${won ? "won" : "lost"}`}>
                 {won ? "You won!" : "You lost!"}
             </p>
-            <p>The word you splled was {game.current_word}</p>
+
+            {!challengeWord && (
+                <p>{won ? "They" : "You"} completed the word <strong>"{game.current_word}"</strong>.</p>
+            )}
 
             {challengeWord && (
             <div className="game-over-challenge">
-                <h3>Challenge</h3>
-
+            
                 {successfulChallenge ? (
                     <p>
                         {won
@@ -65,7 +75,7 @@ function GameOver({ game, playerNum, winner, roomCode, challengeWord }) {
         
 
             <div className="game-over-scores">
-                <h3>Score</h3>
+                <h3>FINAL SCORES</h3>
 
                 <div className="game-over-score-row">
                     <span>Player 1</span>
@@ -82,14 +92,29 @@ function GameOver({ game, playerNum, winner, roomCode, challengeWord }) {
                 <button
                     className="game-over-button"
                     onClick={handlePlayAgain}
-                    disabled={ready}
+                    disabled={ready || playerCount < 2}
                 >
-                    {ready ? "Waiting for opponent..." : "Play Again"}
+                    {playerCount < 2
+                        ? "Opponent Left"
+                        : ready
+                            ? "WAITING FOR OPPONENT..."
+                            : "PLAY AGAIN?"
+                    }
                 </button>
+                
+                {playerCount == 2 && (
+                    <p className="game-over-ready">
+                        {readyCount}/2 players ready
+                    </p>
+                )}
 
-                <p className="game-over-ready">
-                    {readyCount}/2 players ready
-                </p>
+                <button
+                    className="game-over-leave"
+                    onClick={onLeave}
+                >
+                    <span className="leave-icon">🚪</span>
+                    Leave Game
+                </button>
             </div>
         </div>
     );

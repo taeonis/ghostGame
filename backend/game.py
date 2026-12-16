@@ -28,7 +28,7 @@ class GhostGame:
 
         self.current_word += letter.lower()
 
-        if len(self.current_word) >= 4 and self.current_word in self.spell:
+        if len(self.current_word) >= 5 and self.current_word in self.spell:
             winner = 3 - self.current_player
             self.points[winner] += 1
 

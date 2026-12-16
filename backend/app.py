@@ -1,6 +1,6 @@
 from flask import Flask, jsonify
 from game import GhostGame
-from flask_socketio import SocketIO, join_room, emit
+from flask_socketio import SocketIO, join_room, emit, leave_room
 from flask_cors import CORS
 import string
 import secrets
@@ -141,7 +141,34 @@ def handle_disconnect(reason=None):
             }, to=room_code)
 
             print("Player left room ", room_code)
+
+            if len(players) == 0:
+                del rooms[room_code]
+                print("Room deleted:", room_code)
+    
             break
+
+@socketio.on("leave_room")
+def handle_leave_room(data):
+    room_code = data.get("room_code", "").upper()
+
+    if not room_code or room_code not in rooms:
+        return
+
+    room = rooms[room_code]
+
+    if request.sid in room["players"]:
+        del room["players"][request.sid]
+
+    leave_room(room_code)
+
+    if len(room["players"]) == 0:
+        del rooms[room_code]
+        print("Room deleted:", room_code)
+    else:
+        socketio.emit("player_count", {
+            "count": len(room["players"])
+        }, to=room_code)
 
 @socketio.on("join_room")
 def handle_join_room(data):

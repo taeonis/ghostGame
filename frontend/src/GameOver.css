@@ -1,8 +1,12 @@
 
+/* =========================
+   Game Over Container
+========================= */
+
 .game-over {
     width: min(90%, 450px);
     margin: 40px auto;
-    padding: 30px;
+    padding: 32px;
     box-sizing: border-box;
 
     display: flex;
@@ -10,12 +14,15 @@
     align-items: center;
     gap: 20px;
 
-    color: #f0edf7;
-    background: #242438;
-    border: 2px solid #8c52ff;
-    border-radius: 20px;
-    box-shadow: 0 0 25px rgba(140, 82, 255, 0.2);
+    color: #39382f;
+    background: #fffdf5;
+    border: 2px solid #ded6c2;
+    border-radius: 16px;
 
+    box-shadow: 0 7px 0 #d8d0bb,
+                0 12px 25px rgba(70, 60, 40, 0.10);
+
+    font-family: "Trebuchet MS", Arial, sans-serif;
     text-align: center;
 }
 
@@ -26,14 +33,21 @@
     margin: 0;
 }
 
+/* =========================
+   Titles and Results
+========================= */
+
 .game-over-title {
-    color: #b8a0e8;
-    font-size: 2.8rem;
-    letter-spacing: 6px;
+    color: #527b54;
+    font-size: 2.6rem;
+    font-weight: 900;
+    letter-spacing: 5px;
 }
 
 .game-over-subtitle {
-    font-size: 1.4rem;
+    color: #777361;
+    font-size: 1.3rem;
+    font-weight: bold;
     letter-spacing: 2px;
 }
 
@@ -43,14 +57,52 @@
 }
 
 .game-over-result.won {
-    color: #8ee6a1;
+    color: #527b54;
 }
 
 .game-over-result.lost {
-    color: #ff8c9b;
+    color: #a65b4d;
 }
 
-/* Challenge */
+.game-over-word {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    width: 100%;
+    padding: 12px;
+
+    box-sizing: border-box;
+    background: #e5ddc8;
+    border: 2px solid #d1c5a9;
+    border-radius: 10px;
+    box-shadow: inset 0 2px 4px rgba(70, 60, 40, 0.1);
+}
+
+.game-over-word .letter-tile {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #f4dfae;
+    border: 2px solid #d5b979;
+    border-radius: 5px;
+
+    color: #51432d;
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: bold;
+
+    box-shadow: 0 3px 0 #c5a76b;
+}
+
+/* =========================
+   Challenge Information
+========================= */
 
 .game-over-challenge {
     width: 100%;
@@ -61,22 +113,26 @@
     flex-direction: column;
     gap: 10px;
 
-    background: #302b45;
-    border: 1px solid #8c52ff;
+    background: #f4edda;
+    border: 2px solid #ded6c2;
     border-radius: 12px;
-    line-height: 1.5;
+
+    color: #686454;
+    line-height: 1.6;
 }
 
 .game-over-challenge h3 {
-    color: #b8a0e8;
+    color: #527b54;
     font-size: 1.1rem;
 }
 
 .game-over-challenge strong {
-    color: #c9adff;
+    color: #456b47;
 }
 
-/* Scores */
+/* =========================
+   Scores
+========================= */
 
 .game-over-scores {
     width: 100%;
@@ -87,7 +143,7 @@
 }
 
 .game-over-scores h3 {
-    color: #b8a0e8;
+    color: #527b54;
     font-size: 1.2rem;
 }
 
@@ -96,15 +152,20 @@
     justify-content: space-between;
     padding: 12px 15px;
 
-    background: #302b45;
-    border-radius: 8px;
+    background: #e8dfc9;
+    border: 1px solid #d4cbb7;
+    border-radius: 9px;
+
+    color: #514f43;
 }
 
 .game-over-score-row strong {
-    color: #c9adff;
+    color: #456b47;
 }
 
-/* Play again */
+/* =========================
+   Play Again
+========================= */
 
 .game-over-actions {
     width: 100%;
@@ -120,36 +181,90 @@
     padding: 13px;
 
     color: white;
-    background: #8c52ff;
-    border: none;
-    border-radius: 10px;
+    background: #527b54;
+    border: 2px solid #456b47;
+    border-radius: 9px;
 
-    font-size: 1rem;
+    font-family: inherit;
+    font-size: 14px;
     font-weight: bold;
+    letter-spacing: 1px;
+
     cursor: pointer;
-    transition: background 0.2s, opacity 0.2s;
+    box-shadow: 0 4px 0 #3c603e;
+
+    transition: transform 0.15s,
+                box-shadow 0.15s,
+                background 0.15s;
 }
 
 .game-over-button:hover:not(:disabled) {
-    background: #a477ff;
+    background: #638e65;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #3c603e;
+}
+
+.game-over-button:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: none;
 }
 
 .game-over-button:disabled {
-    opacity: 0.6;
+    opacity: 0.5;
     cursor: not-allowed;
 }
 
 .game-over-ready {
-    color: #aaa3bd;
+    color: #777361;
     font-size: 0.9rem;
+    font-weight: bold;
 }
+
+.game-over-leave {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+
+    width: 100%;
+    padding: 12px;
+
+    color: #777361;
+    background: transparent;
+    border: 2px solid #ded6c2;
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.game-over-leave:hover {
+    color: #514f43;
+    background: #f4edda;
+}
+
+.leave-icon {
+    font-size: 18px;
+}
+
+/* =========================
+   Mobile
+========================= */
 
 @media (max-width: 480px) {
     .game-over {
-        padding: 22px;
+        padding: 24px 20px;
     }
 
     .game-over-title {
-        font-size: 2.3rem;
+        font-size: 2.2rem;
+    }
+
+    .game-over-result {
+        font-size: 1.5rem;
     }
 }

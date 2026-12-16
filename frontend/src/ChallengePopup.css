@@ -1,20 +1,33 @@
 
+/* =========================
+   Challenge Dialog
+========================= */
+
 .challenge-dialog {
     width: min(90%, 400px);
+    max-width: 400px;
     padding: 32px;
-    border: 2px solid #8c52ff;
-    border-radius: 18px;
-    background: #242438;
-    color: #f0edf8;
+
+    border: 2px solid #ded6c2;
+    border-radius: 16px;
+    background: #fffdf5;
+    color: #39382f;
+
     text-align: center;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
-    font-family: inherit;
+    box-shadow: 0 7px 0 #d8d0bb,
+                0 12px 30px rgba(70, 60, 40, 0.18);
+
+    font-family: "Trebuchet MS", Arial, sans-serif;
 }
 
 .challenge-dialog::backdrop {
-    background: rgba(10, 10, 20, 0.75);
-    backdrop-filter: blur(4px);
+    background: rgba(57, 56, 47, 0.55);
+    backdrop-filter: blur(3px);
 }
+
+/* =========================
+   Challenge Content
+========================= */
 
 .challenge-content {
     display: flex;
@@ -25,22 +38,29 @@
 
 .challenge-content h2 {
     margin: 0;
-    color: #b8a0e8;
-    font-size: 1.5rem;
+    color: #527b54;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 1px;
 }
 
 .challenge-content p {
     margin: 0;
-    font-size: 1rem;
-    line-height: 1.5;
+    color: #686454;
+    font-size: 15px;
+    line-height: 1.6;
 }
 
 .challenge-word {
-    color: #b8a0e8;
-    font-size: 1.4rem !important;
+    color: #527b54;
+    font-size: 23px !important;
     font-weight: bold;
     letter-spacing: 3px;
 }
+
+/* =========================
+   Challenge Buttons
+========================= */
 
 .challenge-buttons {
     display: flex;
@@ -50,19 +70,29 @@
 }
 
 .challenge-dialog button {
-    padding: 10px 22px;
-    border: none;
-    border-radius: 8px;
+    padding: 11px 22px;
+
+    border: 2px solid transparent;
+    border-radius: 9px;
+
     color: white;
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+
     cursor: pointer;
-    transition: 0.2s;
+    transition: transform 0.15s,
+                box-shadow 0.15s,
+                background 0.15s;
 }
 
 .challenge-dialog button:hover:not(:disabled) {
-    transform: translateY(-2px);
-    filter: brightness(1.15);
+    transform: translateY(2px);
+}
+
+.challenge-dialog button:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: none;
 }
 
 .challenge-dialog button:disabled {
@@ -70,41 +100,77 @@
     cursor: not-allowed;
 }
 
+/* Primary actions */
+
 .challenge-yes,
 .challenge-submit {
-    background: #8c52ff;
+    background: #527b54;
+    border-color: #456b47 !important;
+    box-shadow: 0 4px 0 #3c603e;
 }
+
+.challenge-yes:hover:not(:disabled),
+.challenge-submit:hover:not(:disabled) {
+    background: #638e65;
+    box-shadow: 0 2px 0 #3c603e;
+}
+
+/* Secondary actions */
 
 .challenge-no,
 .challenge-no-word {
-    background: #45445a;
+    color: #5e594b !important;
+    background: #e8e3d5;
+    border-color: #d4cbb7 !important;
+    box-shadow: 0 4px 0 #c9bea8;
 }
+
+.challenge-no:hover:not(:disabled),
+.challenge-no-word:hover:not(:disabled) {
+    background: #ded7c5;
+    box-shadow: 0 2px 0 #c9bea8;
+}
+
+/* =========================
+   Challenge Input
+========================= */
 
 .challenge-input {
     width: 100%;
     box-sizing: border-box;
     padding: 12px;
-    border: 2px solid #8c52ff;
-    border-radius: 8px;
+
+    border: 2px solid #d4cbb7;
+    border-radius: 9px;
     outline: none;
-    background: #181825;
-    color: white;
-    font-size: 1.1rem;
+
+    background: #f4edda;
+    color: #39382f;
+
+    font-family: inherit;
+    font-size: 17px;
     text-align: center;
 }
 
 .challenge-input:focus {
-    border-color: #b8a0e8;
-    box-shadow: 0 0 8px rgba(140, 82, 255, 0.4);
+    border-color: #527b54;
+    box-shadow: 0 0 0 3px rgba(82, 123, 84, 0.15);
 }
 
 .challenge-or {
-    color: #999;
+    color: #89836f;
+    font-size: 13px;
+    font-weight: bold;
 }
 
+/* =========================
+   Waiting Animation
+========================= */
+
 .challenge-loading {
-    color: #b8a0e8;
-    font-size: 2rem;
+    color: #527b54;
+    font-size: 28px;
+    font-weight: bold;
     letter-spacing: 5px;
     animation: challenge-pulse 1.2s infinite;
 }
@@ -112,5 +178,27 @@
 @keyframes challenge-pulse {
     50% {
         opacity: 0.3;
+    }
+}
+
+/* =========================
+   Mobile
+========================= */
+
+@media (max-width: 500px) {
+    .challenge-dialog {
+        padding: 26px 20px;
+    }
+
+    .challenge-content h2 {
+        font-size: 21px;
+    }
+
+    .challenge-buttons {
+        gap: 8px;
+    }
+
+    .challenge-dialog button {
+        padding: 10px 16px;
     }
 }

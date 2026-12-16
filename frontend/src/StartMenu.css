@@ -1,52 +1,59 @@
+
+/* =========================
+   Main Menu
+========================= */
+
 .menu {
     min-height: 100vh;
     width: 100%;
-    background: #0b0b10;
-    color: #eeeaf5;
+    padding: 40px 20px;
+    box-sizing: border-box;
+
     display: flex;
     justify-content: center;
     align-items: center;
+
     position: relative;
     overflow: hidden;
-    font-family: "Courier New", monospace;
+
+    background-color: #f5f0df;
+    background-image: radial-gradient(#ded7c3 1px, transparent 1px);
+    background-size: 22px 22px;
+
+    color: #39382f;
+    font-family: "Trebuchet MS", Arial, sans-serif;
 }
 
-/* Background glow */
-
-.menu::before {
-    content: "";
-    position: absolute;
-    width: 600px;
-    height: 600px;
-    background: radial-gradient(
-        circle,
-        rgba(140, 82, 255, 0.15),
-        transparent 70%
-    );
-    pointer-events: none;
-}
-
-/* Main content */
+/* =========================
+   Main Content
+========================= */
 
 .menu-content {
-    width: 90%;
-    max-width: 500px;
+    width: min(90%, 460px);
     display: flex;
     flex-direction: column;
     align-items: center;
+
+    position: relative;
     z-index: 2;
+
     text-align: center;
 }
 
 /* Logo */
 
 .menu-logo {
-    width: 130px;
-    height: 130px;
-    border: 2px solid #8c52ff;
-    border-radius: 50%;
+    width: 125px;
+    height: 125px;
     overflow: hidden;
-    box-shadow: 0 0 25px rgba(140, 82, 255, 0.4);
+
+    background: #fffdf5;
+    border: 4px solid #fffdf5;
+    border-radius: 18px;
+    box-shadow: 0 5px 0 #d8d0bb,
+                0 8px 18px rgba(70, 60, 40, 0.15);
+
+    transform: rotate(-4deg);
 }
 
 .menu-logo img {
@@ -55,68 +62,128 @@
     object-fit: cover;
 }
 
+/* Title */
+
 .menu-title {
+    margin: 25px 0 5px;
+
+    color: #527b54;
     font-size: 64px;
-    letter-spacing: 14px;
-    margin: 20px 0 5px;
-    color: #eeeaf5;
-    text-shadow: 0 0 20px rgba(140, 82, 255, 0.6);
+    font-weight: 900;
+    letter-spacing: 8px;
 }
 
 .menu-subtitle {
-    font-size: 11px;
-    letter-spacing: 4px;
-    color: #9d8bbd;
-    margin-bottom: 45px;
+    margin: 0 0 35px;
+
+    color: #89836f;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
 }
 
-/* Menu panel */
+/* =========================
+   Menu Panel
+========================= */
 
 .menu-panel {
     width: 100%;
-    padding: 35px;
-    background: rgba(22, 20, 30, 0.9);
-    border: 1px solid #393044;
-    border-radius: 8px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    padding: 28px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    background: #fffdf5;
+    border: 2px solid #ded6c2;
+    border-radius: 16px;
+
+    box-shadow: 0 7px 0 #d8d0bb,
+                0 12px 25px rgba(70, 60, 40, 0.10);
 }
 
-/* Buttons */
+/* Shared Button Styling */
 
 .create-button,
-.join-button {
+.join-button,
+.how-to-play-button {
     width: 100%;
-    padding: 16px;
+    padding: 15px;
+
     font-family: inherit;
     font-size: 13px;
     font-weight: bold;
-    letter-spacing: 3px;
+    letter-spacing: 1px;
+
+    border-radius: 9px;
     cursor: pointer;
-    transition: 0.2s ease;
-    border-radius: 4px;
+
+    transition: transform 0.15s,
+                box-shadow 0.15s,
+                background 0.15s;
 }
 
+.create-button:hover,
+.join-button:hover:not(:disabled),
+.how-to-play-button:hover {
+    transform: translateY(2px);
+}
+
+/* Create Room */
+
 .create-button {
-    background: #8c52ff;
-    border: 1px solid #8c52ff;
     color: white;
+    background: #527b54;
+    border: 2px solid #456b47;
+    box-shadow: 0 4px 0 #3c603e;
 }
 
 .create-button:hover {
-    background: #a477ff;
-    box-shadow: 0 0 20px rgba(140, 82, 255, 0.4);
+    background: #638e65;
+    box-shadow: 0 2px 0 #3c603e;
 }
 
-/* Divider */
+.create-button:active {
+    transform: translateY(4px);
+    box-shadow: none;
+}
+
+/* How to Play */
+
+.how-to-play-button {
+    color: #5e594b;
+    background: #e8e3d5;
+    border: 2px solid #d4cbb7;
+    box-shadow: 0 4px 0 #c9bea8;
+}
+
+.how-to-play-button:hover {
+    background: #ded7c5;
+    box-shadow: 0 2px 0 #c9bea8;
+}
+
+.how-to-play-button:active {
+    transform: translateY(4px);
+    box-shadow: none;
+}
+
+/* =========================
+   Divider
+========================= */
 
 .menu-divider {
     display: flex;
     align-items: center;
-    gap: 15px;
-    margin: 30px 0;
-    color: #71677e;
+    gap: 12px;
+
+    margin: 8px 0;
+
+    color: #89836f;
     font-size: 10px;
-    letter-spacing: 2px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    white-space: nowrap;
 }
 
 .menu-divider::before,
@@ -124,10 +191,12 @@
     content: "";
     flex: 1;
     height: 1px;
-    background: #393044;
+    background: #ded6c2;
 }
 
-/* Join section */
+/* =========================
+   Join Room
+========================= */
 
 .join-section {
     display: flex;
@@ -137,67 +206,101 @@
 
 .room-input {
     width: 100%;
-    padding: 16px;
-    background: #100e16;
-    border: 1px solid #393044;
-    border-radius: 4px;
-    color: white;
-    font-family: inherit;
-    font-size: 16px;
+    padding: 15px;
+    box-sizing: border-box;
+
+    color: #51432d;
+    background: #f4edda;
+    border: 2px solid #d5c9aa;
+    border-radius: 9px;
+
+    font-family: "Courier New", monospace;
+    font-size: 18px;
+    font-weight: bold;
     letter-spacing: 5px;
     text-align: center;
+
     outline: none;
+    transition: border-color 0.2s, background 0.2s;
 }
 
 .room-input:focus {
-    border-color: #8c52ff;
-    box-shadow: 0 0 10px rgba(140, 82, 255, 0.2);
+    background: #fffdf5;
+    border-color: #527b54;
 }
 
 .room-input::placeholder {
-    color: #655b70;
+    color: #aaa38f;
+    font-family: "Trebuchet MS", Arial, sans-serif;
     font-size: 11px;
-    letter-spacing: 3px;
-}
-
-.join-button {
-    background: transparent;
-    color: #b8a0e8;
-    border: 1px solid #8c52ff;
-}
-
-.join-button:hover:not(:disabled) {
-    background: rgba(140, 82, 255, 0.15);
-}
-
-.join-button:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-}
-
-/* Error */
-
-.menu-error {
-    color: #ff626e;
-    font-size: 12px;
-    margin: 20px 0 0;
-}
-
-/* Footer */
-
-.menu-footer {
-    margin-top: 35px;
-    color: #62596d;
-    font-size: 10px;
     letter-spacing: 2px;
 }
 
-/* Decorative images */
+/* Join Button */
+
+.join-button {
+    color: #527b54;
+    background: #fffdf5;
+    border: 2px solid #527b54;
+    box-shadow: 0 4px 0 #c9bea8;
+}
+
+.join-button:hover:not(:disabled) {
+    color: white;
+    background: #638e65;
+    box-shadow: 0 2px 0 #c9bea8;
+}
+
+.join-button:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: none;
+}
+
+.join-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* =========================
+   Error Message
+========================= */
+
+.menu-error {
+    margin: 0;
+    padding: 12px;
+
+    color: #a34f43;
+    background: #f9e8e2;
+    border: 1px solid #e8c6ba;
+    border-radius: 8px;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* =========================
+   Footer
+========================= */
+
+.menu-footer {
+    margin: 28px 0 0;
+
+    color: #89836f;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    line-height: 1.6;
+}
+
+/* =========================
+   Decorative Images
+========================= */
 
 .menu-decoration {
     position: absolute;
     width: 300px;
     height: 300px;
+
     opacity: 0.08;
     pointer-events: none;
 }
@@ -210,8 +313,8 @@
 }
 
 .decoration-left {
-    left: -100px;
     top: 15%;
+    left: -100px;
     transform: rotate(-20deg);
 }
 
@@ -221,15 +324,32 @@
     transform: rotate(20deg);
 }
 
-/* Mobile */
+/* =========================
+   Mobile
+========================= */
 
 @media (max-width: 600px) {
+    .menu-content {
+        width: 88%;
+    }
+
+    .menu-logo {
+        width: 105px;
+        height: 105px;
+    }
+
     .menu-title {
         font-size: 48px;
+        letter-spacing: 6px;
+    }
+
+    .menu-subtitle {
+        font-size: 10px;
+        letter-spacing: 1px;
     }
 
     .menu-panel {
-        padding: 25px 20px;
+        padding: 22px 18px;
     }
 
     .menu-decoration {

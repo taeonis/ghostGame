@@ -36,6 +36,17 @@ function App() {
         };
     }, []);
 
+    function handleLeave() {
+        socket.emit("leave_room", {
+            room_code: roomCode
+        });
+
+        setRoomCode("");
+        setPlayerNum(null);
+        setPlayerCount(0);
+        setScreen("menu");
+    }
+
     return (
         <>
             {screen === "menu" && (
@@ -44,7 +55,7 @@ function App() {
 
             {screen === "waiting" && (
                 <div className="waiting-room">
-                    <div className="waiting=content">
+                    <div className="waiting-content">
                         <h1 className="waiting-title">
                             WAITING ROOM
                         </h1>
@@ -73,12 +84,15 @@ function App() {
                                 BOTH PLAYERS CONNECTED.
                             </p>
                         )}
+                        <button className="back-button" onClick={handleLeave}>
+                            BACK
+                        </button>
                     </div>
                 </div>
             )}
 
             {screen === "play" && (
-                <Game roomCode={roomCode} playerNum={playerNum}/>
+                <Game roomCode={roomCode} playerNum={playerNum} onLeave={handleLeave} playerCount={playerCount}/>
             )}
         </>
     );

@@ -2,12 +2,14 @@
 import { useState } from "react";
 import socket from "./socket";
 import "./StartMenu.css";
+import Instructions from "./Instructions";
 
 import xeno from "./assets/xeno.jpg";
 
 function StartMenu() {
     const [inputCode, setInputCode] = useState("");
     const [error, setError] = useState("");
+    const [showInstructions, setShowInstructions] = useState(false);
 
     async function createRoom() {
         try {
@@ -76,6 +78,13 @@ function StartMenu() {
                 <div className="menu-panel">
 
                     <button
+                        className="how-to-play-button"
+                        onClick={() => setShowInstructions(true)}
+                    >
+                        HOW TO PLAY
+                    </button>
+
+                    <button
                         className="create-button"
                         onClick={createRoom}
                     >
@@ -96,6 +105,11 @@ function StartMenu() {
                             onChange={(e) =>
                                 setInputCode(e.target.value.toUpperCase())
                             }
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" && inputCode.length == 5) {
+                                    joinRoom();
+                                }
+                            }}
                         />
 
                         <button
@@ -118,6 +132,9 @@ function StartMenu() {
                 </p>
 
             </main>
+            {showInstructions && (
+                <Instructions setShowInstructions={setShowInstructions}/>
+            )}
         </div>
     );
 }

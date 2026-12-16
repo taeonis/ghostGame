@@ -2,10 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import "./Game.css";
 import socket from "./socket"
-import GameOver from "./gameOver";
+import GameOver from "./GameOver";
 import ChallengePopup from "./ChallengePopup";
 
-function Game({ roomCode, playerNum }) {
+function Game({ roomCode, playerNum, onLeave, playerCount }) {
     const [game, setGame] = useState(null);
     const [input, setInput] = useState("");
     const [finished, setFinished] = useState(false);
@@ -104,7 +104,17 @@ function Game({ roomCode, playerNum }) {
 
     if (!game) return <p>Loading...</p>;
 
-    if (finished) return <GameOver game={game} playerNum={playerNum} winner={winner} roomCode={roomCode} challengeWord={challengeWord}/>;
+    if (finished) return (
+        <GameOver 
+            game={game} 
+            playerNum={playerNum} 
+            winner={winner} 
+            roomCode={roomCode} 
+            challengeWord={challengeWord} 
+            onLeave={onLeave} 
+            playerCount={playerCount}
+        />
+    );
 
     return (
         <div className="container">
@@ -119,7 +129,7 @@ function Game({ roomCode, playerNum }) {
 
             <div className="word"> 
                 {!game.current_word && !isMyTurn &&  (
-                    <p>Waiting for the first letter...</p>
+                    <p className="waiting-text">Waiting for the first letter</p>
                 )}
                 {(game.current_word).split("").map((letter, index) => (
                     <div className="letter-tile" key={index}>

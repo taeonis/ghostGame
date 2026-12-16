@@ -9,37 +9,22 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    position: relative;
-    overflow: hidden;
-    background: #0b0b10;
-    color: #eeeaf5;
-    font-family: "Courier New", monospace;
+    background-color: #f5f0df;
+    background-image: radial-gradient(#ded7c3 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: #39382f;
+    font-family: "Trebuchet MS", Arial, sans-serif;
     text-align: center;
-}
-
-/* Background glow */
-
-.container::before {
-    content: "";
-    position: absolute;
-    width: 600px;
-    height: 600px;
-    background: radial-gradient(
-        circle,
-        rgba(140, 82, 255, 0.12),
-        transparent 70%
-    );
-    pointer-events: none;
 }
 
 /* Game title */
 
 .container h1 {
-    font-size: 48px;
-    letter-spacing: 12px;
-    margin: 0 0 35px;
-    color: #eeeaf5;
-    text-shadow: 0 0 20px rgba(140, 82, 255, 0.6);
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    margin: 0 0 30px;
+    color: #527b54;
 }
 
 /* Player scores */
@@ -50,37 +35,49 @@
     gap: 50px;
     width: 100%;
     max-width: 450px;
-    padding: 15px 25px;
+    padding: 18px 25px;
     margin-bottom: 35px;
-    background: rgba(22, 20, 30, 0.9);
-    border: 1px solid #393044;
-    border-radius: 6px;
+    background: #fffdf5;
+    border: 2px solid #ded6c2;
+    border-radius: 12px;
+    box-shadow: 0 4px 0 #d8d0bb;
 }
 
 .scores p {
     margin: 0;
-    color: #9d8bbd;
-    font-size: 13px;
-    letter-spacing: 2px;
+    color: #777361;
+    font-size: 14px;
+    font-weight: bold;
 }
 
 .scores p::first-line {
-    color: #b8a0e8;
+    color: #527b54;
 }
 
 /* Current player's turn */
 
 .container h2 {
-    font-size: 16px;
-    font-weight: normal;
-    letter-spacing: 4px;
-    color: #b8a0e8;
-    margin: 0 0 35px;
+    font-size: 17px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #527b54;
+    margin: 0 0 30px;
     text-transform: uppercase;
-    text-shadow: 0 0 10px rgba(140, 82, 255, 0.3);
 }
 
 /* Word / tile holder */
+
+.waiting-text::after {
+    content: ".";
+    animation: ellipses 2s steps(1) infinite;
+}
+
+@keyframes ellipses {
+    0%   { content: "."; }
+    25%  { content: ".."; }
+    50%  { content: "..."; }
+    75%  { content: ""; }
+}
 
 .word {
     display: flex;
@@ -91,13 +88,14 @@
     gap: 8px;
     width: fit-content;
     max-width: 100%;
-    min-height: 90px;
-    padding: 20px;
+    min-height: 100px;
+    padding: 22px;
     margin-bottom: 35px;
-    background: rgba(22, 20, 30, 0.9);
-    border: 1px solid #393044;
-    border-radius: 8px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    background: #e5ddc8;
+    border: 3px solid #d1c5a9;
+    border-radius: 12px;
+    box-shadow: inset 0 3px 8px rgba(70, 60, 40, 0.10),
+                0 5px 0 #c9bea2;
 }
 
 /* Individual letter tiles */
@@ -108,56 +106,72 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #282332;
-    border: 1px solid #625174;
-    border-radius: 5px;
-    color: #eeeaf5;
-    font-size: 28px;
+    background: #f4dfae;
+    border: 1px solid #d5b979;
+    border-radius: 6px;
+    color: #51432d;
+    font-family: Georgia, serif;
+    font-size: 29px;
     font-weight: bold;
     text-transform: uppercase;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 4px 0 #c5a76b,
+                0 5px 8px rgba(70, 50, 20, 0.12);
 }
 
 /* Input tile */
 
 .letter-input {
     width: 55px;
+    height: 65px;
     outline: none;
     text-align: center;
     padding: 0;
-    caret-color: #8c52ff;
-    background: #100e16;
-    border: 2px dashed #8c52ff;
-    color: #b8a0e8;
-    box-shadow: 0 0 12px rgba(140, 82, 255, 0.15);
+    caret-color: #527b54;
+    background: #fffdf5;
+    border: 2px dashed #9aab86;
+    border-radius: 6px;
+    color: #527b54;
+    font-family: Georgia, serif;
+    font-size: 28px;
+    font-weight: bold;
+    text-transform: uppercase;
+    box-shadow: 0 4px 0 #d8d0bb;
 }
 
 .letter-input:focus {
-    border-style: solid;
-    box-shadow: 0 0 15px rgba(140, 82, 255, 0.4);
+    border: 2px solid #527b54;
+    background: #ffffff;
 }
 
 .letter-input::placeholder {
-    color: #655b70;
+    color: #c5c0ad;
 }
 
 /* Enter button tile */
 
 .letter-return {
     cursor: pointer;
-    background: #8c52ff;
-    border: 1px solid #8c52ff;
+    background: #527b54;
+    border: 1px solid #456b47;
+    border-radius: 6px;
     color: white;
-    transition: 0.2s ease;
+    box-shadow: 0 4px 0 #3c603e;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
 }
 
 .letter-return:hover:not(:disabled) {
-    background: #a477ff;
-    box-shadow: 0 0 15px rgba(140, 82, 255, 0.4);
+    background: #638e65;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #3c603e;
+}
+
+.letter-return:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: none;
 }
 
 .letter-return:disabled {
-    opacity: 0.35;
+    opacity: 0.4;
     cursor: not-allowed;
 }
 
@@ -173,36 +187,43 @@
 
 .buttons button {
     width: 100%;
-    padding: 15px 25px;
-    background: transparent;
-    border: 1px solid #8c52ff;
-    border-radius: 4px;
-    color: #b8a0e8;
+    padding: 15px 20px;
+    background: #527b54;
+    border: 2px solid #456b47;
+    border-radius: 9px;
+    color: white;
     font-family: inherit;
     font-size: 13px;
     font-weight: bold;
-    letter-spacing: 3px;
+    letter-spacing: 1px;
     text-transform: uppercase;
     cursor: pointer;
-    transition: 0.2s ease;
+    box-shadow: 0 4px 0 #3c603e;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
 }
 
 .buttons button:hover:not(:disabled) {
-    background: rgba(140, 82, 255, 0.15);
-    box-shadow: 0 0 15px rgba(140, 82, 255, 0.2);
+    background: #638e65;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #3c603e;
+}
+
+.buttons button:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: none;
 }
 
 .buttons button:disabled {
-    opacity: 0.35;
+    opacity: 0.4;
     cursor: not-allowed;
 }
 
 /* Loading text */
 
 .container > p {
-    color: #9d8bbd;
+    color: #777361;
     font-size: 14px;
-    letter-spacing: 3px;
+    font-weight: bold;
 }
 
 /* Mobile */
@@ -213,8 +234,8 @@
     }
 
     .container h1 {
-        font-size: 38px;
-        letter-spacing: 8px;
+        font-size: 36px;
+        letter-spacing: 6px;
     }
 
     .scores {
@@ -223,25 +244,31 @@
     }
 
     .scores p {
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .word {
-        gap: 5px;
-        padding: 12px;
+        gap: 6px;
+        padding: 14px;
     }
 
     .letter-tile {
         width: 42px;
         height: 52px;
-        font-size: 22px;
+        font-size: 23px;
     }
 
     .letter-input {
         width: 42px;
+        height: 52px;
+        font-size: 23px;
     }
 
     .container h2 {
-        font-size: 13px;
+        font-size: 14px;
+    }
+
+    .buttons {
+        gap: 10px;
     }
 }
