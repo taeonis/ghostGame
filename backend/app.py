@@ -1,9 +1,18 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify
 from game import GhostGame
 from flask_socketio import SocketIO, join_room, emit
 from flask_cors import CORS
 import string
 import secrets
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING: # fixes vscode flagging it as a typeError >.<
+    from flask import Request as _Request
+    class Request(_Request):
+        sid: str
+    request: Request
+else:
+    from flask import request
 
 app = Flask(__name__)
 CORS(app, origins=["http://localhost:5173"])
@@ -16,6 +25,8 @@ socketio = SocketIO(
     logger=True,
     engineio_logger=True
 )
+
+
 
 @app.route("/")
 def index():
@@ -101,14 +112,14 @@ def challenge(room_code):
     players = rooms[room_code]["players"]
     if player_id not in players:
         return jsonify({"error": "You are not in this room."}), 403
-    if players[player_id] != game.current_player:
-        return jsonify({"error": "It is not your turn."}), 403
 
     try:
         result = game.challenge(data.get("word", ""))
         socketio.emit("game_update", {
             "state": game.get_state(),
-            "round_over": result["round_over"]
+            "round_over": result["round_over"],
+            "winner": result["winner"],
+            "word": data.get("word", "")
         }, to=room_code)
         return jsonify({
             **result,
@@ -116,24 +127,6 @@ def challenge(room_code):
         })
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
-
-@app.route("/api/rooms/<room_code>/restart", methods=["POST"])
-def restart(room_code):
-    room_code = room_code.upper()
-    if room_code not in rooms:
-            return jsonify({"error": "Room not found"}), 404
-    game = rooms[room_code]["game"]
-
-    game.end_round()
-    socketio.emit("game_update", {
-        "state": game.get_state(),
-        "round_restarted": True
-    }, to=room_code)
-    return jsonify(game.get_state())
-
-@socketio.on("connect")
-def handle_connect():
-    print("Player connected")
 
 @socketio.on("disconnect")
 def handle_disconnect(reason=None):
@@ -206,7 +199,14 @@ def handle_play_again(data):
             "round_restarted": True
         }, to=room_code)
 
+@socketio.on("challenge")
+def handle_challenge(data):
+    room_code = data.get("room_code", "").upper()
 
+    emit("challenge", {
+        "challenger": data.get("challenger"),
+        "word": data.get("word", "")
+    }, to=room_code);
 
 if __name__ == "__main__":
     socketio.run(

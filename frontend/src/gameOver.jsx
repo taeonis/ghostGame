@@ -3,9 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import socket from "./socket"
 
 
-function GameOver({ game, won, roomCode}) {
+function GameOver({ game, playerNum, winner, roomCode, challengeWord }) {
     const [ready, setReady] = useState(false);
     const [readyCount, setReadyCount] = useState(0);
+
+    const successfulChallenge = challengeWord && winner == game.current_player;
 
     function handlePlayAgain() {
         setReady(true);
@@ -31,11 +33,17 @@ function GameOver({ game, won, roomCode}) {
 
             <h2>GAME OVER</h2>
 
-            <p className="game-over-message">
-                Game Over Message
-            </p>
+            <p>{winner == playerNum ? "You Won!" : "You Lost!"}</p>
 
-            <p>{won ? "You Won!" : "You Lost!"}</p>
+            {challengeWord && (
+                <div>
+                    {successfulChallenge ? 
+                        <p>{winner == playerNum ? "Your" : "Their"} challenge was successful! {winner == playerNum ? "They" : "You"} didn't have a word in mind!</p>
+                        :
+                        <p>{winner == playerNum ? "Their" : "Your"} challenge was unsuccessful! {winner == playerNum ? "You" : "They"} were typing {challengeWord}</p>
+                    }
+                </div>
+            )}
 
             <div className="scores">
                 <p>Player 1: {game.points[1]}</p>

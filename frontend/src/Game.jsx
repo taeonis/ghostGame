@@ -3,12 +3,16 @@ import { useEffect, useRef, useState } from "react";
 import "./Game.css";
 import socket from "./socket"
 import GameOver from "./gameOver";
+import ChallengePopup from "./ChallengePopup";
 
 function Game({ roomCode, playerNum }) {
     const [game, setGame] = useState(null);
     const [input, setInput] = useState("");
     const [finished, setFinished] = useState(false);
-    const [won, setWon] = useState(false);
+    const [winner, setWinner] = useState(null);
+    const [challengeState, setChallengeState] = useState("")
+    const [challengeWord, setChallengeWord] = useState(null);
+
     const inputRef = useRef(null);
 
     const isMyTurn = game?.current_player === playerNum;
@@ -33,24 +37,42 @@ function Game({ roomCode, playerNum }) {
         function handleGameUpdateData(data) {
             setGame(data.state);
             if (data.round_over) {
-                if (data.winner == playerNum) {
-                    setWon(true);
-                }
+                setWinner(data.winner);
                 setFinished(true);
             }
             if (data.round_restarted) {
-                setWon(false);
+                setWinner(null);
                 setFinished(false);
                 setInput("");
+            }
+            if (data.word) {
+                setChallengeWord(data.word);
+            }
+        }
+
+        function handleChallenge(data) {
+            if (data.challenger != playerNum) {
+                setChallengeState("challengedResponse");
             }
         }
         
         socket.on("game_update", handleGameUpdateData);
 
+        socket.on("challenge", handleChallenge);
+
         return () => {
             socket.off("game_update", handleGameUpdateData);
+            socket.off("challenge", handleChallenge);
         };
     }, []);
+
+    function sendChallenge() {
+        setChallengeState("challengerWaiting");
+        socket.emit("challenge", {
+            "room_code": roomCode,
+            "challenger": playerNum,
+        });
+    }
 
     async function handleAction(endpoint, value, key) {
         if (!value.trim()) return;
@@ -71,31 +93,16 @@ function Game({ roomCode, playerNum }) {
             return;
         }
 
+        if (endpoint == "challenge") {
+            setChallengeState("");
+        }
         setGame(data.state);
         setInput("");
-
-        if (data.round_over) {
-            // alert(data.message);
-
-            // if (confirm("Play another round?")) {
-            //     const response = await fetch(`/api/rooms/${roomCode}/restart`, {
-            //         method: "POST"
-            //     });
-
-            //     const newState = await response.json();
-
-            //     setGame(newState);
-            //     setInput("");
-            //     setFinished(false);
-            // } else {
-            //     setFinished(true);
-            // }
-        }
     }
 
     if (!game) return <p>Loading...</p>;
 
-    if (finished) return <GameOver game={game} won={won} roomCode={roomCode}/>;
+    if (finished) return <GameOver game={game} playerNum={playerNum} winner={winner} roomCode={roomCode} challengeWord={challengeWord}/>;
 
     return (
         <div className="container">
@@ -147,16 +154,23 @@ function Game({ roomCode, playerNum }) {
                     </button>
                 )}
             </div>
+
             <div className="buttons">
                 <button
                     disabled={!isMyTurn || finished || !game.current_word}
-                    onClick={() =>
-                        handleAction("challenge", input, "word")
-                    }
+                    onClick={() => setChallengeState("challengerConfirm")}
                 >
                     Challenge
                 </button>
             </div>
+
+            <ChallengePopup 
+                word={game.current_word} 
+                submit={handleAction}
+                challengeState={challengeState} 
+                setChallengeState={setChallengeState}
+                sendChallenge={() => sendChallenge()}
+            />
         </div>
     );
 }

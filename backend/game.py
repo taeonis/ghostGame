@@ -24,7 +24,7 @@ class GhostGame:
 
     def add_letter(self, letter):
         if len(letter) != 1 or not letter.isalpha():
-            raise ValueError("Enter exactly one letter.")
+            raise ValueError("Please only enter alphabetical characters")
 
         self.current_word += letter.lower()
 
@@ -54,7 +54,7 @@ class GhostGame:
 
         return {
             "round_over": True,
-            "winner": winner
+            "winner": winner,
         }
 
     def end_round(self):
