@@ -17,6 +17,22 @@
     text-align: center;
 }
 
+.container2 {
+    min-height: 100vh;
+    width: 100%;
+    padding: 40px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #f5f0df;
+    background-image: radial-gradient(#ded7c3 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: #39382f;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    text-align: center;
+}
+
 /* Game title */
 
 .container h1 {
@@ -55,6 +71,67 @@
 }
 
 /* Current player's turn */
+
+.turn-timer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 400px;
+    margin: 20px auto;
+    color: #777361;
+}
+
+.timer-icon {
+    width: 25px;
+    height: 25px;
+    color: #527b54;
+    stroke-width: 3;
+    flex-shrink: 0;
+}
+
+.timer-icon.shaking {
+    color: #a34f43;
+    animation: pop 0.4s ease-out, shake 0.4s infinite;
+}
+
+@keyframes pop {
+    0% { scale: 1; }
+    50% { scale: 1.6; }
+    100% { scale: 1; }
+}
+
+@keyframes shake {
+    0%, 100% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(-12deg);
+    }
+    75% {
+        transform: rotate(12deg);
+    }
+}
+
+.timer-bar {
+    flex: 1;
+    height: 9px;
+    background: transparent;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.timer-progress {
+    height: 100%;
+    width: 100%;
+    background: #527b54;
+    border-radius: 10px;
+    transition: width 1s linear, background 0.3s;
+}
+
+.low-time {
+    background: #a34f43;
+}
 
 .container h2 {
     font-size: 17px;

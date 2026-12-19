@@ -1,4 +1,5 @@
 
+
 /* =========================
    Challenge Dialog
 ========================= */
@@ -135,6 +136,14 @@
    Challenge Input
 ========================= */
 
+.challenge-input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    margin-top: 15px;
+}
+
 .challenge-input {
     width: 100%;
     box-sizing: border-box;
@@ -150,6 +159,7 @@
     font-family: inherit;
     font-size: 17px;
     text-align: center;
+    text-transform: uppercase;
 }
 
 .challenge-input:focus {
@@ -157,28 +167,17 @@
     box-shadow: 0 0 0 3px rgba(82, 123, 84, 0.15);
 }
 
-.challenge-or {
-    color: #89836f;
+.challenge-or { /* fix*/
+    color: red;
     font-size: 13px;
     font-weight: bold;
 }
-
-/* =========================
-   Waiting Animation
-========================= */
-
-.challenge-loading {
-    color: #527b54;
-    font-size: 28px;
-    font-weight: bold;
-    letter-spacing: 5px;
-    animation: challenge-pulse 1.2s infinite;
-}
-
-@keyframes challenge-pulse {
-    50% {
-        opacity: 0.3;
-    }
+.challenge-or::before,
+.challenge-or::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #89836f;
 }
 
 /* =========================

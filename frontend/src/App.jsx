@@ -4,6 +4,8 @@ import Game from "./Game.jsx";
 import StartMenu from "./StartMenu.jsx";
 import socket from "./socket";
 
+import ChallengePopup from "./ChallengePopup.jsx";
+
 function App() {
     const [screen, setScreen] = useState("menu");
     const [roomCode, setRoomCode] = useState("");
@@ -46,6 +48,17 @@ function App() {
         setPlayerCount(0);
         setScreen("menu");
     }
+
+    // return (
+    //     <ChallengePopup
+    //         word="GH"
+    //         challengeState="challengedResponse"
+    //         timeRemaining={15}
+    //         submit={() => {}}
+    //         setChallengeState={() => {}}
+    //         sendChallenge={() => {}}
+    //     />
+    // )
 
     return (
         <>

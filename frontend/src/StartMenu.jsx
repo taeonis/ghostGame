@@ -72,7 +72,7 @@ function StartMenu() {
 
                 <h1 className="menu-title">GHOST</h1>
                 <p className="menu-subtitle">
-                    HOW LONG CAN YOU SURVIVE?
+                    MENU SUBTITLE
                 </p>
 
                 <div className="menu-panel">
@@ -128,7 +128,7 @@ function StartMenu() {
                 </div>
 
                 <p className="menu-footer">
-                    TWO PLAYERS. ONE WORD. DON'T GET CAUGHT.
+                    FOOTER TEXT
                 </p>
 
             </main>

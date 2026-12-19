@@ -4,6 +4,8 @@ from flask_socketio import SocketIO, join_room, emit, leave_room
 from flask_cors import CORS
 import string
 import secrets
+import time
+import math
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING: # fixes vscode flagging it as a typeError >.<
@@ -18,6 +20,7 @@ app = Flask(__name__)
 CORS(app, origins=["http://localhost:5173"])
 
 rooms = {}
+TURN_TIME = 20
 
 socketio = SocketIO(
     app,
@@ -26,7 +29,45 @@ socketio = SocketIO(
     engineio_logger=True
 )
 
+def start_turn_timer(room_code):
+    room = rooms.get(room_code)
+    if not room: return
 
+    room["timer_id"] += 1
+    timer_id = room["timer_id"]
+
+    room["turn_deadline"] = time.time() + TURN_TIME
+
+    socketio.emit("timer_update", {
+        "remaining": TURN_TIME
+    }, to=room_code)
+
+    socketio.start_background_task(
+        check_turn_timer, room_code, timer_id
+    )
+
+def check_turn_timer(room_code, timer_id):
+    while True:
+        socketio.sleep(1)
+
+        room = rooms.get(room_code)
+        if not room or room["timer_id"] != timer_id:
+            return
+
+        remaining = room["turn_deadline"] - time.time()
+        if remaining <= 0:
+            game = room["game"]
+            result = game.timeout()
+            socketio.emit("game_update", {
+                "state": game.get_state(),
+                "round_over": result["round_over"],
+                "winner": result["winner"]
+            }, to=room_code)
+            return
+
+        socketio.emit("timer_update", {
+            "remaining": max(0, math.ceil(remaining))
+        }, to=room_code)
 
 @app.route("/")
 def index():
@@ -50,7 +91,9 @@ def create_room():
     rooms[room_code] = {
         "game": GhostGame(),
         "players": {},
-        "ready_players": set()
+        "ready_players": set(),
+        "turn_deadline": None,
+        "timer_id": 0
     }
     return jsonify({
         "room_code": room_code
@@ -92,6 +135,9 @@ def add_letter(room_code):
             "round_over": result["round_over"],
             "winner": result["winner"] if result["round_over"] else None
         }, to=room_code)
+
+        start_turn_timer(room_code)
+
         return jsonify({
             **result,
             "state": game.get_state(),
@@ -197,6 +243,9 @@ def handle_join_room(data):
         "count": len(players)
     }, to=room_code)
 
+    if len(players) == 2:
+        start_turn_timer(room_code)
+
 @socketio.on("play_again")
 def handle_play_again(data):
     room_code = data.get("room_code", "").upper()
@@ -225,6 +274,12 @@ def handle_play_again(data):
             "state": room["game"].get_state(),
             "round_restarted": True
         }, to=room_code)
+        start_turn_timer(room_code)
+
+@socketio.on("reset_timer")
+def reset_timer(data):
+    room_code = data.get("room_code", "").upper()
+    start_turn_timer(room_code)
 
 @socketio.on("challenge")
 def handle_challenge(data):
@@ -242,4 +297,3 @@ if __name__ == "__main__":
         use_reloader=False,
         port=5001
     );
-    #app.run(debug=True, port=5000)

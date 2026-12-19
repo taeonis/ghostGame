@@ -4,6 +4,7 @@ import "./Game.css";
 import socket from "./socket"
 import GameOver from "./GameOver";
 import ChallengePopup from "./ChallengePopup";
+import { AlarmClock, Timer } from "lucide-react";
 
 function Game({ roomCode, playerNum, onLeave, playerCount }) {
     const [game, setGame] = useState(null);
@@ -12,6 +13,7 @@ function Game({ roomCode, playerNum, onLeave, playerCount }) {
     const [winner, setWinner] = useState(null);
     const [challengeState, setChallengeState] = useState("")
     const [challengeWord, setChallengeWord] = useState(null);
+    const [timeRemaining, setTimeRemaining] = useState(20);
 
     const inputRef = useRef(null);
 
@@ -57,16 +59,24 @@ function Game({ roomCode, playerNum, onLeave, playerCount }) {
                 setChallengeState("challengedResponse");
             }
         }
+
+        function handleTimerUpdate(data) {
+            setTimeRemaining(data.remaining)
+        }
         
         socket.on("game_update", handleGameUpdateData);
 
         socket.on("challenge", handleChallenge);
 
+        socket.on("timer_update", handleTimerUpdate);
+
         return () => {
             socket.off("game_update", handleGameUpdateData);
             socket.off("challenge", handleChallenge);
+            socket.off("timer_update", handleTimerUpdate);
         };
     }, []);
+
 
     function sendChallenge() {
         setChallengeState("challengerWaiting");
@@ -74,6 +84,9 @@ function Game({ roomCode, playerNum, onLeave, playerCount }) {
             "room_code": roomCode,
             "challenger": playerNum,
         });
+        socket.emit("reset_timer", {
+            "room_code": roomCode
+        })
     }
 
     async function handleAction(endpoint, value, key) {
@@ -105,15 +118,17 @@ function Game({ roomCode, playerNum, onLeave, playerCount }) {
     if (!game) return <p>Loading...</p>;
 
     if (finished) return (
-        <GameOver 
-            game={game} 
-            playerNum={playerNum} 
-            winner={winner} 
-            roomCode={roomCode} 
-            challengeWord={challengeWord} 
-            onLeave={onLeave} 
-            playerCount={playerCount}
-        />
+        <div className="container2">
+            <GameOver 
+                game={game} 
+                playerNum={playerNum} 
+                winner={winner} 
+                roomCode={roomCode} 
+                challengeWord={challengeWord} 
+                onLeave={onLeave} 
+                playerCount={playerCount}
+            />
+        </div>
     );
 
     return (
@@ -121,11 +136,27 @@ function Game({ roomCode, playerNum, onLeave, playerCount }) {
             <h1>GHOST</h1>
 
             <div className="scores">
-                <p>Player 1: {game.points[1]}</p>
-                <p>Player 2: {game.points[2]}</p>
+                <p>You: {playerNum == 1 ? game.points[1] : game.points[2]}</p>
+                <p>Opponent: {playerNum == 1 ? game.points[2] : game.points[1]}</p>
             </div>
 
-            <h2>{isMyTurn ? "Your" : "Opponent's"} Turn</h2>
+            {isMyTurn 
+                ? <h2>Your Turn</h2>
+                : <h2 className="waiting-text">Waiting for opponent</h2>
+            }
+
+            <div className="turn-timer">
+                <AlarmClock 
+                    className={`timer-icon ${timeRemaining <= 5 ? "shaking" : ""}`}
+                />
+                 <div className="timer-bar">
+                    <div
+                        className={`timer-progress ${timeRemaining <= 5 ? "low-time" : ""}`}
+                        style={{ width: `${(timeRemaining / 20) * 100}%` }}
+                    />
+                </div>
+            </div>
+           
 
             <div className="word"> 
                 {!game.current_word && !isMyTurn &&  (
@@ -182,6 +213,7 @@ function Game({ roomCode, playerNum, onLeave, playerCount }) {
                 challengeState={challengeState} 
                 setChallengeState={setChallengeState}
                 sendChallenge={() => sendChallenge()}
+                timeRemaining={timeRemaining}
             />
         </div>
     );
