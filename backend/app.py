@@ -6,6 +6,7 @@ import string
 import secrets
 import time
 import math
+import os
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING: # fixes vscode flagging it as a typeError >.<
@@ -17,16 +18,24 @@ else:
     from flask import request
 
 app = Flask(__name__)
-CORS(app, origins=["http://localhost:5173"])
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173"
+    ).split(",")
+    if origin.strip()
+]
+CORS(app, origins=cors_origins)
 
 rooms = {}
 TURN_TIME = 20
 
 socketio = SocketIO(
     app,
-    cors_allowed_origins="*",
-    logger=True,
-    engineio_logger=True
+    cors_allowed_origins=cors_origins,
+    logger=os.getenv("SOCKET_LOGGING", "false").lower() == "true",
+    engineio_logger=os.getenv("SOCKET_LOGGING", "false").lower() == "true"
 )
 
 def start_turn_timer(room_code):
@@ -293,7 +302,7 @@ def handle_challenge(data):
 if __name__ == "__main__":
     socketio.run(
         app, 
-        debug=True, 
+        debug=os.getenv("FLASK_DEBUG", "false").lower() == "true",
         use_reloader=False,
-        port=5001
+        port=int(os.getenv("PORT", "5001"))
     );

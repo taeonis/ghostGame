@@ -1,10 +1,14 @@
  
 import { useState } from "react";
+import { Info, CirclePlus, SquareArrowRightEnter } from "lucide-react";
 import socket from "./socket";
 import "./StartMenu.css";
 import Instructions from "./Instructions";
+import { apiUrl } from "./config";
 
 import xeno from "./assets/xeno.jpg";
+
+// auto compete
 
 function StartMenu() {
     const [inputCode, setInputCode] = useState("");
@@ -13,7 +17,7 @@ function StartMenu() {
 
     async function createRoom() {
         try {
-            const response = await fetch("http://localhost:5001/api/rooms", {
+            const response = await fetch(apiUrl("/api/rooms"), {
                 method: "POST"
             });
 
@@ -37,7 +41,7 @@ function StartMenu() {
             setError("");
 
             const response = await fetch(
-                `http://localhost:5001/api/rooms/${inputCode.toUpperCase()}`
+                apiUrl(`/api/rooms/${inputCode.toUpperCase()}`)
             );
 
             const data = await response.json();
@@ -72,7 +76,7 @@ function StartMenu() {
 
                 <h1 className="menu-title">GHOST</h1>
                 <p className="menu-subtitle">
-                    MENU SUBTITLE
+                    DON'T COMPLETE THE WORD
                 </p>
 
                 <div className="menu-panel">
@@ -81,14 +85,14 @@ function StartMenu() {
                         className="how-to-play-button"
                         onClick={() => setShowInstructions(true)}
                     >
-                        HOW TO PLAY
+                        <Info className="how-to-play-icon"/> HOW TO PLAY
                     </button>
 
                     <button
                         className="create-button"
                         onClick={createRoom}
                     >
-                        CREATE A ROOM
+                        <CirclePlus className="create-icon"/> CREATE A ROOM
                     </button>
 
                     <div className="menu-divider">
@@ -117,6 +121,7 @@ function StartMenu() {
                             onClick={joinRoom}
                             disabled={inputCode.length !== 5}
                         >
+                            <SquareArrowRightEnter className="join-icon"/>
                             JOIN ROOM
                         </button>
                     </div>

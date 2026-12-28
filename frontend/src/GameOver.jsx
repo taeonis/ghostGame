@@ -5,21 +5,19 @@ import { DoorOpen } from "lucide-react";
 import DictionaryWidget from "./DictionaryWidget";
 import "./GameOver.css";
 
-function GameOver({
-    game,
-    playerNum,
-    winner,
-    roomCode,
-    challengeWord,
-    onLeave,
-    playerCount
-}) {
+function GameOver({ game, playerNum, winner, roomCode, challengeWord, onLeave, playerCount }) {
     const [ready, setReady] = useState(false);
     const [readyCount, setReadyCount] = useState(0);
 
     const won = winner === playerNum;
     const successfulChallenge =
         game.reason === "challenge" && winner === game.current_player;
+    let displayedWord;
+    if (game.reason === "completion") {
+        displayedWord = game.current_word;
+    } else if (game.reason == "challenge") {
+        displayedWord = challengeWord;
+    }
 
     function handlePlayAgain() {
         if (ready) return;
@@ -91,21 +89,20 @@ function GameOver({
                 </div>
             </div>
 
-            {/* Word and dictionary */}
-            {game.current_word && (
+            {displayedWord && (
                 <div className="game-over-word-section">
                     <h3 className="game-over-section-title">
                         THE WORD
                     </h3>
 
                     <div className="game-over-word">
-                        {game.current_word.split("").map((letter, index) => (
+                        {displayedWord.split("").map((letter, index) => (
                             <div className="letter-tile" key={index}>
                                 {letter}
                             </div>
                         ))}
                     </div>
-                    <DictionaryWidget word={game.current_word} />
+                    <DictionaryWidget word={displayedWord} />
                 </div>
             )}
 

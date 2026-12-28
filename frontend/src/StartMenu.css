@@ -122,6 +122,18 @@
     transition: transform 0.15s,
                 box-shadow 0.15s,
                 background 0.15s;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+}
+
+.create-icon, 
+.how-to-play-icon, 
+.join-icon {
+    height: 16px;
+    width: 16px
 }
 
 .create-button:hover,

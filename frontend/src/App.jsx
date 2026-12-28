@@ -49,17 +49,6 @@ function App() {
         setScreen("menu");
     }
 
-    // return (
-    //     <ChallengePopup
-    //         word="GH"
-    //         challengeState="challengedResponse"
-    //         timeRemaining={15}
-    //         submit={() => {}}
-    //         setChallengeState={() => {}}
-    //         sendChallenge={() => {}}
-    //     />
-    // )
-
     return (
         <>
             {screen === "menu" && (

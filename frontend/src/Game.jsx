@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./Game.css";
 import socket from "./socket"
+import { apiUrl } from "./config";
 import GameOver from "./GameOver";
 import ChallengePopup from "./ChallengePopup";
 import { AlarmClock, Timer } from "lucide-react";
@@ -20,7 +21,7 @@ function Game({ roomCode, playerNum, onLeave, playerCount }) {
     const isMyTurn = game?.current_player === playerNum;
 
     async function getState() {
-        const response = await fetch(`/api/rooms/${roomCode}/state`);
+        const response = await fetch(apiUrl(`/api/rooms/${roomCode}/state`));
         setGame(await response.json());
     }
 
@@ -92,7 +93,7 @@ function Game({ roomCode, playerNum, onLeave, playerCount }) {
     async function handleAction(endpoint, value, key) {
         if (!value.trim()) return;
 
-        const response = await fetch(`/api/rooms/${roomCode}/${endpoint}`, {
+        const response = await fetch(apiUrl(`/api/rooms/${roomCode}/${endpoint}`), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ 

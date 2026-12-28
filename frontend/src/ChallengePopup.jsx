@@ -57,8 +57,14 @@ function ChallengePopup({ word, submit, challengeState, setChallengeState, sendC
             {challengeState == "challengedResponse" && (
                 <div className="challenge-content">
                     <h2>You've been challenged!</h2>
-                    <p>Enter a valid word beginning with</p>
-                    <p className="challenge-word">"{word.toUpperCase()}"</p>
+                    <p>Enter a valid word beginning with:</p>
+                    <div className="word"> 
+                        {word.split("").map((letter, index) => (
+                            <div className="letter-tile" key={index}>
+                                {letter}
+                            </div>
+                        ))}
+                    </div>
                     <div className="challenge-input-row">
                         <input
                             className="challenge-input"
